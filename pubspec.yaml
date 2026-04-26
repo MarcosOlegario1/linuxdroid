@@ -11,8 +11,8 @@ dependencies:
   flutter:
     sdk: flutter
   
-  # Terminal emulator widget
-  xterm: ^3.4.0
+  # Terminal emulator widget (4.x: Flutter 3.19+ keyboard API)
+  xterm: ^4.0.0
   
   # HTTP for downloading rootfs
   dio: ^5.4.0

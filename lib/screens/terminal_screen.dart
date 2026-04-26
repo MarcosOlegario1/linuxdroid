@@ -61,7 +61,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
       );
 
       _pty!.output.listen((data) {
-        _terminal.write(Uint8List.fromList(data));
+        _terminal.write(utf8.decode(data, allowMalformed: true));
       });
 
       _terminal.onOutput = (data) {
@@ -81,7 +81,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
 
   void _printToTerminal(String msg) {
     for (final line in msg.split('\n')) {
-      _terminal.write(Uint8List.fromList(utf8.encode('$line\r\n')));
+      _terminal.write('$line\r\n');
     }
   }
 

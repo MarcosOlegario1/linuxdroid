@@ -38,7 +38,6 @@ class LinuxDroidApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF00FF88),
           brightness: Brightness.dark,
-          background: const Color(0xFF0A0A0F),
           surface: const Color(0xFF12121A),
           primary: const Color(0xFF00FF88),
           secondary: const Color(0xFF00C8FF),
