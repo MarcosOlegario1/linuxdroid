@@ -44,5 +44,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/
+  # assets serão adicionados manualmente após colocar os binários proot
+  # assets:
+  #   - assets/proot-arm64
+  #   - assets/proot-arm

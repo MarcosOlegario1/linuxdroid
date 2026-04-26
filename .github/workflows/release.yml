@@ -30,7 +30,8 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # Decodifica o keystore guardado como secret no GitHub
+      - name: Create assets directory
+        run: mkdir -p assets
       - name: Decode keystore
         if: ${{ env.KEY_STORE != '' }}
         env:

@@ -1,5 +1,7 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_pty/flutter_pty.dart';
 import 'package:provider/provider.dart';
 import 'package:xterm/xterm.dart';
@@ -58,12 +60,12 @@ class _TerminalScreenState extends State<TerminalScreen> {
         rows: _terminal.viewHeight,
       );
 
-      _pty!.output
-          .cast<List<int>>()
-          .listen(_terminal.write);
+      _pty!.output.listen((data) {
+        _terminal.write(Uint8List.fromList(data));
+      });
 
       _terminal.onOutput = (data) {
-        _pty!.write(const Utf8Encoder().convert(data));
+        _pty!.write(Uint8List.fromList(utf8.encode(data)));
       };
 
       _terminal.onResize = (w, h, pw, ph) {
@@ -79,7 +81,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
 
   void _printToTerminal(String msg) {
     for (final line in msg.split('\n')) {
-      _terminal.write('$line\r\n'.codeUnits);
+      _terminal.write(Uint8List.fromList(utf8.encode('$line\r\n')));
     }
   }
 
@@ -132,15 +134,14 @@ class _TerminalScreenState extends State<TerminalScreen> {
             icon: const Icon(Icons.stop_circle_outlined, size: 20),
             tooltip: 'Send Ctrl+C',
             onPressed: () {
-              _pty?.write([3]); // ETX
+              _pty?.write(Uint8List.fromList([3])); // ETX
             },
           ),
-          // Botão para enviar Ctrl+D (logout)
           IconButton(
             icon: const Icon(Icons.logout, size: 20),
             tooltip: 'Exit (Ctrl+D)',
             onPressed: () {
-              _pty?.write([4]); // EOT
+              _pty?.write(Uint8List.fromList([4])); // EOT
             },
           ),
         ],
@@ -210,7 +211,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
               padding: const EdgeInsets.only(right: 6),
               child: _QuickKey(
                 label: pair.$1,
-                onTap: () => _pty?.write(pair.$2.codeUnits),
+                onTap: () => _pty?.write(Uint8List.fromList(pair.$2.codeUnits)),
               ),
             );
           }).toList(),

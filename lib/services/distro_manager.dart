@@ -35,21 +35,22 @@ class DistroManager extends ChangeNotifier {
     final prootFile = File(prootPath);
 
     if (!prootFile.existsSync()) {
-      // Determinar ABI
       final abi = await _getAbi();
       final assetName = abi == 'arm64-v8a' ? 'proot-arm64' : 'proot-arm';
 
       try {
+        // Tenta carregar do bundle — só funciona se assets estiver declarado no pubspec
         final data = await rootBundle.load('assets/$assetName');
         final bytes = data.buffer.asUint8List();
         await prootFile.writeAsBytes(bytes);
-
-        // Tornar executável
         await Process.run('chmod', ['+x', prootPath]);
+        debugPrint('proot extracted to $prootPath');
       } catch (e) {
-        debugPrint('proot binary not found in assets: $e');
-        debugPrint('NOTE: You need to add proot binaries to assets/ folder');
-        // Em desenvolvimento, apenas loga o erro
+        // Asset não encontrado — usuário precisa adicionar o binário manualmente
+        debugPrint('[LinuxDroid] proot asset not found: $e');
+        debugPrint('[LinuxDroid] Add assets/$assetName and declare it in pubspec.yaml');
+        // Não define _prootBinaryPath — prootAvailable retornará false
+        return;
       }
     }
 
