@@ -1,0 +1,88 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - 'v*' # dispara em tags como v1.0.0, v1.2.3
+
+jobs:
+  release:
+    name: Build & Release signed APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Decodifica o keystore guardado como secret no GitHub
+      - name: Decode keystore
+        if: ${{ env.KEY_STORE != '' }}
+        env:
+          KEY_STORE: ${{ secrets.KEY_STORE }}
+        run: |
+          echo "$KEY_STORE" | base64 --decode > android/app/keystore.jks
+
+      # Cria o arquivo key.properties para o Gradle
+      - name: Create key.properties
+        if: ${{ env.KEY_STORE != '' }}
+        env:
+          KEY_STORE: ${{ secrets.KEY_STORE }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          cat > android/key.properties << EOF
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=keystore.jks
+          EOF
+
+      # Build APK release (assinado se keystore disponível)
+      - name: Build release APK
+        run: flutter build apk --release --split-per-abi
+
+      # Cria release no GitHub com os APKs
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: LinuxDroid ${{ github.ref_name }}
+          body: |
+            ## LinuxDroid ${{ github.ref_name }}
+
+            ### Download
+            - `app-arm64-v8a-release.apk` → **Recomendado** para S25 Ultra e maioria dos dispositivos modernos
+            - `app-armeabi-v7a-release.apk` → Dispositivos mais antigos (32-bit)
+            - `app-x86_64-release.apk` → Emuladores
+
+            ### Instalação
+            1. Baixe o APK correto para seu dispositivo
+            2. Ative "Fontes desconhecidas" nas configurações do Android
+            3. Instale o APK
+
+            ### Nota
+            Você ainda precisa adicionar o binário `proot` em `assets/` — veja o README.
+          files: |
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+            build/app/outputs/flutter-apk/app-x86_64-release.apk
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

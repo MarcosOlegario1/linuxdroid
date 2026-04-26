@@ -1,0 +1,48 @@
+name: linuxdroid
+description: Run Linux distributions on Android using proot
+
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # Terminal emulator widget
+  xterm: ^3.4.0
+  
+  # HTTP for downloading rootfs
+  dio: ^5.4.0
+  
+  # File system operations
+  path_provider: ^2.1.2
+  path: ^1.9.0
+  
+  # Permissions
+  permission_handler: ^11.3.0
+  
+  # Archive extraction (tar.gz)
+  archive: ^3.4.10
+  
+  # State management
+  provider: ^6.1.2
+  
+  # UI extras
+  flutter_animate: ^4.5.0
+  google_fonts: ^6.2.1
+  
+  # Process/shell execution
+  flutter_pty: ^0.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
