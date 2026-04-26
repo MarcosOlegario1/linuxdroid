@@ -2,6 +2,10 @@
 
 App Flutter para rodar distribuições Linux no Android usando **proot** (sem root necessário).
 
+## Política de quota e escopo
+
+A parte de **servidor**, integrações com **Slack** e, de forma geral, o **escopo deste repositório** não devem consumir mais de **80%** da quota total disponível do mantenedor (por exemplo, de APIs, infraestrutura ou serviços associados). Qualquer exceção exige **permissão explícita** no futuro.
+
 ## Funcionalidades
 
 - 🏔️ **Alpine Linux** — ~8MB, minimalista
