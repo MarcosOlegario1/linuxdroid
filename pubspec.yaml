@@ -12,7 +12,7 @@ dependencies:
     sdk: flutter
   
   # Terminal emulator widget
-  xterm: ^3.4.0
+  xterm: ^4.0.0
   
   # HTTP for downloading rootfs
   dio: ^5.4.0
@@ -35,7 +35,7 @@ dependencies:
   google_fonts: ^6.2.1
   
   # Process/shell execution
-  flutter_pty: ^0.3.0
+  flutter_pty: ^0.4.2
 
 dev_dependencies:
   flutter_test:
